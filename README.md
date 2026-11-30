@@ -56,3 +56,8 @@ The repository also contains a tracked `node_modules/` directory. The added `.gi
 - `backend/` — Express server, authentication and inventory routes
 - `ais.sql` — database schema
 - `package.json` — Node dependencies
+
+
+### Credentials
+
+Copy `.env.example` to `.env` and provide newly issued `DATABASE_URL` and `JWT_SECRET` values. The older `New folder/` server also uses these environment variables. Rotate database and token credentials that were committed previously before reusing the service; deleting current files does not remove old Git history.
