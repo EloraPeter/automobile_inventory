@@ -42,9 +42,13 @@ The API listens on port 5000 by default. Serve the files in `frontend/` with a s
 - `GET /api/inventory` — list the authenticated user's cars
 - `POST /api/inventory/add` — add a car for the authenticated user
 
-## Important deployment note
+## Important deployment and security notes
 
 GitHub Pages hosts only static files; it does not run the Express API. The deployed frontend link does not provide a production backend. Before exposing this application publicly, deploy the API and PostgreSQL database to a suitable host, configure the frontend API URL, and use HTTPS and production-grade database and token secrets.
+
+The previous source contained a literal database password. This branch removes hard-coded credentials, but the old value remains in Git history. Rotate that database password before using the database again; changing the source does not revoke a credential.
+
+The repository also contains a tracked `node_modules/` directory. The added `.gitignore` prevents new dependency files from being added, but does not remove already tracked files.
 
 ## Repository layout
 
