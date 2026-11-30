@@ -6,11 +6,14 @@ const router = express.Router();
 
 // Middleware to verify token
 function authenticate(req, res, next) {
-    const token = req.headers['authorization'];
+    const authorization = req.headers['authorization'] || '';
+    const token = authorization.startsWith('Bearer ')
+        ? authorization.slice(7)
+        : authorization;
     if (!token) return res.status(403).json({ error: 'Unauthorized' });
 
     try {
-        const decoded = jwt.verify(token, 'your-secret-key');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.userId = decoded.id;
         next();
     } catch (err) {
