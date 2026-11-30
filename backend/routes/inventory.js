@@ -6,11 +6,14 @@ const router = express.Router();
 
 // Middleware to verify token
 function authenticate(req, res, next) {
-    const token = req.headers['authorization'];
+    const authorization = req.headers['authorization'] || '';
+    const token = authorization.startsWith('Bearer ')
+        ? authorization.slice(7)
+        : authorization;
     if (!token) return res.status(403).json({ error: 'Unauthorized' });
 
     try {
-        const decoded = jwt.verify(token, 'your-secret-key');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.userId = decoded.id;
         next();
     } catch (err) {
@@ -31,12 +34,13 @@ router.get('/', authenticate, async (req, res) => {
 
 // Add car
 router.post('/add', authenticate, async (req, res) => {
-    const { make, model, year, price } = req.body;
+    const { make, model, year, price, availability } = req.body;
+    const available = typeof availability === 'boolean' ? availability : true;
 
     try {
         await pool.query(
-            'INSERT INTO cars (user_id, make, model, year, price) VALUES ($1, $2, $3, $4, $5)',
-            [req.userId, make, model, year, price]
+            'INSERT INTO cars (user_id, make, model, year, price, available) VALUES ($1, $2, $3, $4, $5, $6)',
+            [req.userId, make, model, year, price, available]
         );
 
         res.status(201).json({ message: 'Car added successfully.' });

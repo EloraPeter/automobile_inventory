@@ -52,13 +52,20 @@ async function populateDashboard() {
 
     cars.forEach((car) => {
         const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${car.make}</td>
-            <td>${car.model}</td>
-            <td>${car.year}</td>
-            <td>NGN ${car.price}</td>
-            <td>${car.available ? "Yes" : "No"}</td>
-        `;
+        const values = [
+            car.make,
+            car.model,
+            car.year,
+            `NGN ${car.price}`,
+            car.available ? "Yes" : "No",
+        ];
+
+        values.forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = String(value ?? "");
+            row.appendChild(cell);
+        });
+
         table.appendChild(row);
     });
 }

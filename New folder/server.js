@@ -8,8 +8,10 @@ const { Pool } = require('pg');
 const cors = require('cors');
 
 const app = express();
-const PORT = 3000;
-const SECRET_KEY = '0987654321';
+require('dotenv').config();
+const PORT = Number(process.env.PORT || 3000);
+const SECRET_KEY = process.env.JWT_SECRET;
+if (!SECRET_KEY) throw new Error('JWT_SECRET must be configured before starting the server');
 
 // Set up CORS and JSON middleware
 app.use(cors());
@@ -18,14 +20,10 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'automobile_inventory')));
 
 
-// Database connection
-const pool = new Pool({
-  user: 'postgres',          // Replace with your DB username
-  host: 'localhost',
-  database: 'automobile_inventory', // Replace with your DB name
-  password: '032005',   // Replace with your DB password
-  port: 5432,
-});
+// Database connection uses the same environment-based URL as the active backend.
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error('DATABASE_URL must be configured before starting the server');
+const pool = new Pool({ connectionString });
 
 
 // Signup Route
